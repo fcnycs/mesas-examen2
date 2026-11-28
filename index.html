@@ -1,148 +1,67 @@
 <!DOCTYPE html>
+<!--
+  Mesas de examen · Facultad de Ciencias Naturales y Ciencias de la Salud (UNPSJB)
+  Autor: Cristian Ariel Galego, 2025-2026.⁠​‌​​​​‌‌​‌​​​​​‌​‌​​​‌‌‌​​‌​‌‌​‌​​‌‌​​‌​​​‌‌​​​​​​‌‌​​‌​​​‌‌​‌‌​⁠
+  Desarrollado con asistencia de Claude (IA de Anthropic).
+  Diseño adaptado al del sitio nuevo de la Facultad.
+-->
 <html lang="es-AR">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<meta name="theme-color" content="#1a8f5a">
+<meta name="theme-color" content="#1f27c8">
 <title>Mesas de Examen - FCNyCS UNPSJB</title>
 <meta name="description" content="Mesas de examen final de la Facultad de Ciencias Naturales y Ciencias de la Salud (UNPSJB): fecha, hora, aula y hasta cuándo inscribirse.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Mesas de Examen - FCNyCS UNPSJB">
 <meta property="og:description" content="Fecha, hora, aula y hasta cuándo inscribirse a cada mesa de examen final.">
+<meta name="author" content="Cristian Ariel Galego">
 
-<!-- Tipografía: Archivo, de Omnibus-Type (Buenos Aires), la misma de "Quiero Inscribirme" y del calendario. Si no carga, la página usa la del sistema. -->
+<!-- Letras del sitio nuevo: Raleway (textos) y Poppins (menú, botones y fechas). Si no cargan, quedan las del sistema. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
-
-<script>
-  /* Fondo de la página: una imagen distinta en cada carga, siempre en este orden (como en "Quiero Inscribirme").
-     Las imágenes están en la carpeta "fondos". Cada una lleva su tono oscuro, que se ve mientras carga
-     (y, en pantallas anchas, alrededor de la imagen). Para sumar o sacar imágenes, editá esta lista. */
-  (function () {
-    var FONDOS = [
-      ["01", "#0d1709"],  // hoja (verde)
-      ["02", "#07070c"],  // ADN (azul)
-      ["03", "#3f3247"],  // montañas (violeta)
-      ["04", "#0e0905"],  // microscopio (cobre)
-      ["05", "#1a0c08"],  // anatomía (carmesí)
-      ["06", "#0f190e"],  // placa de Petri (verde)
-      ["07", "#0a080e"],  // planeta (índigo)
-      ["08", "#021213"],  // vara de Asclepio (turquesa)
-      ["09", "#080f07"],  // nervaduras de una hoja (verde)
-      ["10", "#27121c"]   // células (magenta)
-    ];
-    // Recuerda la última imagen para no repetirla: primero en el navegador y, si no se puede, en la pestaña.
-    var anterior = NaN;
-    try { anterior = parseInt(localStorage.getItem("mesas2-fondo"), 10); } catch (e) {}
-    if (isNaN(anterior)) {
-      try { anterior = parseInt(history.state && history.state.mesasFondo, 10); } catch (e) {}
-    }
-    var i = isNaN(anterior) ? Math.floor(Math.random() * FONDOS.length) : (anterior + 1) % FONDOS.length;
-    try { localStorage.setItem("mesas2-fondo", String(i)); } catch (e) {}
-    try { history.replaceState(Object.assign({}, history.state, { mesasFondo: i }), ""); } catch (e) {}
-    var url = "fondos/" + FONDOS[i][0] + ".jpg";
-    var raiz = document.documentElement.style;
-    raiz.setProperty("--fondo-img", 'url("' + url + '")');
-    raiz.setProperty("--fondo-tono", FONDOS[i][1]);
-    try {   // que la imagen empiece a bajar cuanto antes
-      var l = document.createElement("link");
-      l.rel = "preload";
-      l.as = "image";
-      l.href = url;
-      document.head.appendChild(l);
-    } catch (e) {}
-  })();
-</script>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Raleway:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
 <style>
+  /* ==========================================================================
+     Diseño del sitio nuevo de la Facultad (FCN futura): colores, letras, cabecera, portada y pie.
+     Copiado del sitio para que esta página se vea como parte de él.
+     ========================================================================== */
   :root {
-    --fondo-img: none;       /* imagen de fondo: la elige el script de arriba en cada carga */
-    --fondo-tono: #0d1709;   /* y su tono oscuro */
+    --azul: #1f27c8;          /* el azul del sitio: cabecera, pie, títulos y enlaces */
+    --azul-hover: #161da0;
+    --azul-fondo: #eef0ff;    /* fondo suave para lo que se marca al pasar el mouse */
+    --verde: #7ed6a6;         /* verde de acento: botón "Servicios" y franja de novedades */
+    --verde-hover: #6fcc99;
+    --verde-oscuro: #1b8f5a;  /* títulos en verde ("Sedes") y enlaces sobre blanco */
+    --texto: #333333;         /* el texto del sitio */
+    --texto-suave: #686868;   /* fechas y datos secundarios */
+    --linea: #e4e6f2;
+    --gris-fondo: #f5f6fa;
     --blanco: #ffffff;
-    --tinta: #1a2466;        /* azul birome: todo el texto */
-    --tinta-suave: #4f5885;  /* texto secundario */
-    --gris-pasada: #8e93a8;  /* mesas que ya pasaron: grises y tachadas */
-    --linea: #dfe3f1;        /* separación entre mesas */
-    --cebra: #f4f6fc;        /* una fila sí y otra no, para seguir la línea */
-    --verde-fcncs: #1a8f5a;  /* el verde del logo de la facultad */
-    --verde-velo: rgba(26, 143, 90, .88);   /* el mismo verde con un 12 % de transparencia: la portada */
-    --verde-pie: rgba(22, 125, 78, .88);    /* en el pie, un punto más oscuro: así la letra chica en blanco se lee bien */
-    --amarillo: #ffe84a;     /* resaltador: hoy (las mesas de hoy y la inscripción que cierra hoy) */
-    /* Los mismos colores que en el calendario académico. */
-    --c-examenes: #ff9f43;       /* naranja: exámenes */
-    --c-feriados: #ff8fa3;       /* rosa: días no hábiles y mesas anuladas */
-    --c-inscripciones: #8cc8ff;  /* celeste: inscripciones */
-    --rosa-claro: #ffe3ea;       /* fondo de las mesas anuladas */
-    --fuente: "Archivo", "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+    --amarillo: #ffee58;      /* resaltador (el amarillo del sitio) */
+    --rojo: #c62828;
+    --fuente: "Raleway", "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;     /* textos y títulos */
+    --fuente-ui: "Poppins", "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;  /* menú, botones, fechas */
   }
 
   *, *::before, *::after { box-sizing: border-box; }
-
-  .cat-examenes { --cat: var(--c-examenes); }
-  .cat-feriados { --cat: var(--c-feriados); }
-  .cat-inscripciones { --cat: var(--c-inscripciones); }
-
   html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-
   body {
     display: flex;
     flex-direction: column;
     min-height: 100vh;
     margin: 0;
-    background: var(--fondo-tono);
-    color: var(--tinta);
+    background: var(--blanco);
+    color: var(--texto);
     font-family: var(--fuente);
     font-size: 1.0625rem;
-    line-height: 1.5;
+    line-height: 1.45;
+    letter-spacing: -.1px;
+    font-variant-numeric: lining-nums;   /* Raleway trae números "antiguos" por defecto: en fechas se leen mejor estos */
   }
   main { flex: 1 0 auto; }
-
-  /* ---------- La imagen de fondo: fija detrás de todo ---------- */
-
-  .fondo {
-    position: fixed;
-    top: 0;
-    left: 0;
-    z-index: -1;
-    width: 100%;
-    height: 100vh;
-    height: 100lvh;   /* en el celular no cambia de tamaño cuando aparece o se va la barra del navegador */
-    overflow: hidden;
-    background: var(--fondo-tono);
-    pointer-events: none;
-  }
-  /* Celular y pantallas verticales: la imagen ocupa todo, con un velo oscuro más fuerte arriba, donde va el título. */
-  .fondo::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background:
-      linear-gradient(to bottom, rgba(0, 0, 0, .5), rgba(0, 0, 0, .45) 70%, rgba(0, 0, 0, .22) 90%, rgba(0, 0, 0, .3)),
-      var(--fondo-img) center / cover no-repeat;
-  }
-  /* Pantallas horizontales: la imagen entera a la derecha y, alrededor, la misma imagen desenfocada y más oscura. */
-  @media (min-aspect-ratio: 1/1) {
-    .fondo::before {
-      content: "";
-      position: absolute;
-      inset: -8%;
-      background: var(--fondo-img) center / cover no-repeat;
-      filter: blur(40px) brightness(.5) saturate(1.15);
-    }
-    .fondo::after {
-      left: auto;
-      width: 39.3vh;
-      background: linear-gradient(rgba(0, 0, 0, .18), rgba(0, 0, 0, .18)), var(--fondo-img) center / cover no-repeat;
-      -webkit-mask-image: linear-gradient(to right, transparent, #000 28%);
-      mask-image: linear-gradient(to right, transparent, #000 28%);
-    }
-    @supports (aspect-ratio: 1 / 1) {
-      .fondo::after { width: auto; aspect-ratio: 735 / 1870; }
-    }
-  }
-
   .sr {
     position: absolute;
     width: 1px;
@@ -151,230 +70,423 @@
     clip-path: inset(50%);
     white-space: nowrap;
   }
+  .contenedor { max-width: 75rem; margin: 0 auto; padding-left: 1.5rem; padding-right: 1.5rem; }
 
-  /* Columna central. Cada franja de la página (portada, tapa, mesas, pie) tiene una adentro.
-     Un poco más ancha que en el calendario, para que entre la tabla. */
-  .hoja {
-    max-width: 58rem;
-    margin: 0 auto;
-    padding-left: 1.25rem;
-    padding-right: 1.25rem;
-  }
-  @supports (width: clamp(1px, 2px, 3px)) {
-    .hoja { padding-left: clamp(1.25rem, 5vw, 3rem); padding-right: clamp(1.25rem, 5vw, 3rem); }
-  }
-
-  /* ---------- Portada ---------- */
-
-  .portada {
-    background: var(--verde-velo);
-    border-bottom: .3rem solid #000;
+  /* ---------- Cabecera del sitio ---------- */
+  .sitio-cab {
+    position: relative;
+    z-index: 20;
+    background: var(--azul);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, .18);
     color: #fff;
   }
-  .portada .hoja {
+  .sitio-cab .fila {
     display: flex;
     align-items: center;
-    padding-top: .7rem;
-    padding-bottom: .7rem;
+    justify-content: space-between;
+    gap: 1.5rem;
+    max-width: 85rem;
+    margin: 0 auto;
+    padding: 1rem 1.5rem;
   }
-  /* El logo de la facultad, a la izquierda. */
-  .facu {
-    flex: 0 1 15.5rem;
-    min-width: 0;
-    font-size: 1.1875rem;   /* solo se ve si el logo no carga */
-    font-weight: 800;
-    line-height: 1.2;
+  .sitio-logo { flex: none; display: block; line-height: 0; }
+  .sitio-logo img { display: block; width: 12.5rem; height: auto; }
+  .sitio-menu ul { display: flex; align-items: center; gap: .25rem 1.25rem; margin: 0; padding: 0; list-style: none; }
+  .sitio-menu a, .sitio-menu .abre {
+    color: #fff;
+    font: 400 1rem/1.5 var(--fuente-ui);
+    text-decoration: none;
   }
-  .facu img { display: block; width: 100%; height: auto; }
-
-  /* ---------- La tapa: título, llamado, el día de hoy y cómo inscribirse ---------- */
-
-  /* Sobre la imagen el texto va en blanco, con una sombra suave que lo despega del fondo. */
-  .tapa { color: #fff; }
-  .tapa h1, .tapa .frase { text-shadow: 0 1px 2px rgba(0, 0, 0, .55), 0 0 1.1em rgba(0, 0, 0, .4); }
-  .tapa .hoja { padding-top: 1.75rem; padding-bottom: 2.5rem; }
-  @supports (width: clamp(1px, 2px, 3px)) {
-    .tapa .hoja { padding-top: clamp(1.25rem, 4vw, 2.25rem); padding-bottom: clamp(2.25rem, 6vw, 3.5rem); }
+  .sitio-menu a:hover, .sitio-menu a:focus-visible { text-decoration: underline; text-underline-offset: .2em; }
+  .sitio-menu .con-sub { position: relative; }
+  .sitio-menu .con-sub > a::after {
+    content: "";
+    display: inline-block;
+    width: .4em;
+    height: .4em;
+    margin-left: .4em;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: translateY(-.2em) rotate(45deg);
+  }
+  .sitio-menu .sub {
+    position: absolute;
+    top: 100%;
+    left: -1rem;
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    min-width: 17rem;
+    padding: .875rem 1rem;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, .12);
+  }
+  .sitio-menu .con-sub:hover > .sub, .sitio-menu .con-sub:focus-within > .sub { display: flex; }
+  .sitio-menu .sub a {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    padding: .45rem .25rem;
+    color: #222;
+    font-size: .875rem;
+    line-height: 1.25;
+  }
+  /* Un punto con el color de cada secretaría, como en el menú del sitio. */
+  .sec::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--sec); }
+  .sec-academica { --sec: #6a5acd; }
+  .sec-vinculacion { --sec: #e67e22; }
+  .sec-investigacion { --sec: #00a8cc; }
+  .sec-posgrado { --sec: #8e2c48; }
+  .servicios {
+    flex: none;
+    display: inline-block;
+    padding: .875rem 1.375rem;
+    border-radius: 8px;
+    background: var(--verde);
+    box-shadow: inset 0 0 0 2px var(--verde);
+    color: var(--azul);
+    font: 600 .875rem/1 var(--fuente-ui);
+    letter-spacing: .2px;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background .25s ease, color .25s ease;
+  }
+  .servicios:hover, .servicios:focus-visible { background: transparent; color: var(--verde); }
+  /* En pantallas angostas, el menú se abre con el botón de las dos rayas. */
+  .menu-movil { display: none; }
+  .menu-movil summary {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-left: auto;
+    border-radius: 8px;
+    color: #fff;
+    cursor: pointer;
+    list-style: none;
+  }
+  .menu-movil summary::-webkit-details-marker { display: none; }
+  .menu-movil summary svg { width: 1.5rem; height: 1.5rem; }
+  .menu-movil .panel {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    padding: .75rem 1.5rem 1.25rem;
+    background: #fff;
+    box-shadow: 0 10px 18px rgba(0, 0, 0, .16);
+  }
+  .menu-movil .panel ul { margin: 0; padding: 0; list-style: none; }
+  .menu-movil .panel a {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    padding: .55rem 0;
+    color: #333;
+    font: 500 1rem/1.3 var(--fuente-ui);
+    text-decoration: none;
+  }
+  .menu-movil .panel ul ul { padding-left: 1rem; }
+  .menu-movil .panel ul ul a { font-size: .9375rem; font-weight: 400; }
+  .sitio-cab a:focus-visible, .menu-movil summary:focus-visible, .sitio-pie a:focus-visible { outline: 3px solid var(--verde); outline-offset: 3px; }
+  @media (max-width: 56rem) {
+    .sitio-menu { display: none; }
+    .menu-movil { display: block; }
+    .sitio-cab .fila { gap: .75rem; }
+  }
+  @media (max-width: 30rem) {
+    .sitio-cab .fila { padding: .75rem 1rem; }
+    .sitio-logo img { width: 9.5rem; }
+    .servicios { padding: .75rem 1rem; font-size: .8125rem; }
   }
 
-  h1 {
+  /* ---------- Portada: la imagen del sitio (el campus en azul y verde) con el título encima ---------- */
+  .portada {
+    position: relative;
+    overflow: hidden;
+    background: var(--azul) url("sitio/portada.jpg") 30% 50% / cover no-repeat;
+    color: #fff;
+  }
+  .portada::before {   /* un velo azul a la izquierda, para que el título se lea siempre */
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(24, 30, 160, .86), rgba(24, 30, 160, .6) 50%, rgba(24, 30, 160, .15) 85%);
+  }
+  .portada .contenedor { position: relative; padding-top: 3rem; padding-bottom: 3.25rem; }
+  .portada .antetitulo {
+    margin: 0 0 .5rem;
+    font: 600 .875rem/1.2 var(--fuente-ui);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    opacity: .92;
+  }
+  .portada h1 {
     margin: 0;
-    font-size: 3rem;
-    font-size: clamp(2.75rem, 1.5rem + 7vw, 4.5rem);
+    font-family: var(--fuente);
+    font-size: 2.5rem;
+    font-size: clamp(2.125rem, 1.4rem + 3vw, 3.25rem);
     font-weight: 800;
-    font-stretch: 75%;
-    line-height: .95;
-    letter-spacing: -.015em;
+    line-height: 1.08;
+    letter-spacing: -.01em;
+    text-wrap: balance;
+  }
+  .portada .bajada {
+    margin: .7rem 0 0;
+    max-width: 40em;
+    font: 400 1.125rem/1.45 var(--fuente-ui);
+    font-size: clamp(1rem, .9rem + .45vw, 1.3125rem);
+  }
+  .portada .bajada strong { font-weight: 600; }
+  @media (max-width: 40rem) {
+    .portada { background-image: url("sitio/portada-chica.jpg"); background-position: 25% 50%; }
+    .portada .contenedor { padding-top: 2.25rem; padding-bottom: 2.5rem; }
   }
 
-  .frase {
-    margin: .45em 0 0;
-    font-size: 1.625rem;
-    font-size: clamp(1.5rem, .95rem + 2.9vw, 2.125rem);
-    font-weight: 450;
-    font-stretch: 88%;
-    line-height: 1.35;
+  /* ---------- Botones, como los del sitio ---------- */
+  .boton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    padding: .9rem 1.75rem;
+    border: 0;
+    border-radius: 8px;
+    background: var(--verde);
+    color: var(--azul);
+    font: 600 1rem/1.1 var(--fuente-ui);
+    letter-spacing: .2px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background .2s ease;
   }
-  .frase + .frase { margin-top: .1em; }
-  .frase strong { font-weight: 750; }
-  .frase:empty { display: none; }
+  .boton:hover { background: var(--verde-hover); }
+  .boton:focus-visible { outline: 3px solid var(--azul); outline-offset: 3px; }
+  .boton-borde {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .8rem 1.5rem;
+    border: 1px solid var(--azul);
+    border-radius: 10px;
+    background: transparent;
+    color: var(--azul);
+    font: 400 .9375rem/1.2 var(--fuente-ui);
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .boton-borde:hover { background: var(--azul-fondo); }
 
-  /* Las fichas, como las del calendario: una franja con el color del tema y el texto sobre blanco. */
+  /* ---------- La nota propia de la página, antes del pie ---------- */
+  .nota-pagina { background: var(--gris-fondo); border-top: 1px solid var(--linea); }
+  .nota-pagina .contenedor { padding-top: 1.5rem; padding-bottom: 1.6rem; }
+  .nota-pagina p { margin: 0; max-width: 52em; font: 400 .875rem/1.55 var(--fuente-ui); color: var(--texto-suave); }
+  .nota-pagina p + p { margin-top: .4rem; }
+  .nota-pagina a { color: var(--azul); font-weight: 600; text-underline-offset: .15em; }
+
+  /* ---------- Pie del sitio ---------- */
+  .sitio-pie {
+    background: var(--azul);
+    color: #fff;
+    padding: 4.375rem 0 3.125rem;
+    padding: clamp(1.875rem, 7vw, 4.375rem) 0 clamp(1.875rem, 5vw, 3.125rem);
+    font: 600 .875rem/1.4 var(--fuente-ui);
+  }
+  .sitio-pie .columnas { display: flex; flex-wrap: wrap; gap: 2rem 3.125rem; }
+  .sitio-pie .col-logo { flex: 1 1 16%; }
+  .sitio-pie .col-contacto { flex: 1 1 20%; }
+  .sitio-pie .col-accesos { flex: 1 1 12%; }
+  .sitio-pie .col-redes { flex: 1 1 32%; }
+  .sitio-pie .col-logo img { display: block; width: 10rem; height: auto; }
+  .sitio-pie .pie-titulo { margin: 0 0 1.25rem; font-weight: 600; text-transform: uppercase; }
+  .sitio-pie p { margin: 0; }
+  .sitio-pie a { color: #fff; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .1em; }
+  .sitio-pie a:hover { text-decoration: none; }
+  .sitio-pie .con-icono { display: flex; align-items: flex-start; gap: 1rem; margin-bottom: 1.25rem; }
+  .sitio-pie .con-icono svg { flex: none; width: 1.125rem; height: 1.125rem; margin-top: .1rem; }
+  .sitio-pie .accesos a { display: inline-block; }
+  @media (max-width: 48rem) {
+    .sitio-pie .columnas { flex-direction: column; }
+  }
+
+  /* ==========================================================================
+     Mesas de examen
+     ========================================================================== */
+  :root {
+    /* Los mismos colores que en el calendario académico. */
+    --c-examenes: #ff9f43;       /* naranja: exámenes */
+    --c-feriados: #ff8fa3;       /* rosa: días no hábiles y mesas anuladas */
+    --c-inscripciones: #8cc8ff;  /* celeste: inscripciones */
+    --rosa-claro: #ffe3ea;       /* fondo de las mesas anuladas */
+    --gris-pasada: #8e919e;      /* mesas que ya pasaron: grises y tachadas */
+    --cebra: #f5f6fa;            /* una fila sí y otra no, para seguir la línea */
+    --sobre-mouse: #e4e7fb;      /* la fila que está debajo del mouse */
+  }
+  .cat-examenes { --cat: var(--c-examenes); }
+  .cat-feriados { --cat: var(--c-feriados); }
+  .cat-inscripciones { --cat: var(--c-inscripciones); }
+
+  .portada .bajada + .bajada { margin-top: .2rem; }
+  .portada .bajada:empty { display: none; }
+
+  /* ---------- Cómo inscribirse y días hábiles: tarjetas sobre la franja verde ---------- */
+  .franja { background: var(--verde); }
+  .franja .contenedor { padding-top: 2.25rem; padding-bottom: 2.5rem; }
   .tablero {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
-    gap: 1.1rem 1rem;
-    margin: 1.75rem 0 0;
+    gap: 1.5rem;
+    margin: 0;
     padding: 0;
     list-style: none;
   }
   .ficha {
+    display: flex;
+    flex-direction: column;
     overflow: hidden;
-    border: .125rem solid var(--tinta);
-    border-radius: .6rem;
+    border-radius: 16px;
     background: var(--blanco);
-    box-shadow: 0 .3rem 0 var(--tinta);
-    color: var(--tinta);
+    color: var(--texto);
   }
+  /* Arriba, el tema con su punto de color; debajo, una franja de ese color (como en el calendario). */
   .ficha .rotulo {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
     margin: 0;
-    padding: .42rem 1.1rem .38rem;
-    border-bottom: .125rem solid var(--tinta);
-    background: var(--cat);
-    font-size: .8125rem;
-    font-weight: 800;
-    letter-spacing: .09em;
-    line-height: 1.2;
+    padding: .8rem 1.1rem .6rem;
+    border-bottom: 5px solid var(--cat);
+    font: 700 .875rem/1.2 var(--fuente-ui);
     text-transform: uppercase;
   }
-  .ficha .cuerpo { padding: .8rem 1.1rem 1rem; }
+  .ficha .rotulo > span { display: flex; align-items: center; gap: .5rem; }
+  .ficha .rotulo > span::before { content: ""; flex: none; width: .7rem; height: .7rem; border-radius: 50%; background: var(--cat); }
+  .ficha .cuerpo { padding: 1rem 1.1rem 1.2rem; }
   .ficha p { margin: 0; }
   .ficha p:empty { display: none; }
-  .ficha .cuerpo > * + * { margin-top: .6rem; }
-  .ficha .grande { font-size: 1.25rem; font-weight: 450; font-stretch: 92%; line-height: 1.3; }
-  .ficha .grande strong { font-weight: 750; }
-  .ficha .nota { font-size: .9375rem; color: var(--tinta-suave); }
+  .ficha .cuerpo > * + * { margin-top: .7rem; }
+  .ficha .grande {
+    font-size: 1.25rem;
+    font-size: clamp(1.125rem, 1rem + .45vw, 1.375rem);
+    font-weight: 500;
+    line-height: 1.3;
+  }
+  .ficha .grande strong { font-weight: 700; }
+  .ficha .nota { font: 400 .875rem/1.45 var(--fuente-ui); color: var(--texto-suave); }
   .reglas { margin: 0; }
   .reglas div + div { margin-top: .45rem; }
-  .reglas dt { display: inline; font-weight: 750; }
+  .reglas dt { display: inline; font-weight: 700; }
   .reglas dt::after { content: ": "; }
   .reglas dd { display: inline; margin: 0; }
-  .ficha a { color: var(--tinta); font-weight: 700; text-underline-offset: .15em; }
-  .ficha a:focus-visible { outline: 3px solid var(--verde-fcncs); outline-offset: 2px; }
+  .ficha a { color: var(--azul); font-weight: 600; text-underline-offset: .15em; }
+  .ficha a:focus-visible { outline: 3px solid var(--azul); outline-offset: 2px; }
+  .sin-js { margin: 1.25rem 0 0; color: var(--azul); font-weight: 700; }
 
-  /* ---------- Las mesas (sobre blanco) ---------- */
-
-  .mesas-seccion {
-    background: var(--blanco);
-    border-top: 2px solid var(--tinta);
-    border-bottom: 2px solid var(--tinta);
-  }
-  .mesas-seccion .hoja { padding-top: 2rem; padding-bottom: 2.75rem; }
-
+  /* ---------- Las mesas ---------- */
+  .mesas-seccion .contenedor { padding-top: 2.5rem; padding-bottom: 3rem; }
   .titulo {
     margin: 0;
-    font-size: 1.875rem;
-    font-size: clamp(1.625rem, 1.15rem + 2.2vw, 2.25rem);
-    font-weight: 800;
-    font-stretch: 80%;
-    line-height: 1.05;
-    letter-spacing: -.01em;
+    color: var(--azul);
+    font-size: 1.75rem;
+    font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+    font-weight: 700;
+    line-height: 1.15;
   }
-  .resumen { margin: .45rem 0 0; color: var(--tinta-suave); }
+  .resumen { margin: .5rem 0 0; font: 400 .9375rem/1.45 var(--fuente-ui); color: var(--texto-suave); }
   .resumen:empty { display: none; }
 
-  /* El buscador: un recuadro como los de "Quiero Inscribirme", con la lupa adentro. */
-  .buscador { margin: 1.4rem 0 0; }
+  /* El buscador, los filtros y el orden, en un recuadro gris. */
+  .panel {
+    margin: 1.5rem 0 0;
+    padding: 1.25rem;
+    border-radius: 16px;
+    background: var(--gris-fondo);
+  }
+
   .buscador input {
     width: 100%;
     margin: 0;
-    padding: .75rem 1rem .75rem 2.85rem;
-    border: .125rem solid var(--tinta);
-    border-radius: .55rem;
-    background: var(--blanco) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231a2466' stroke-width='2.6' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='m15.5 15.5 5 5'/%3E%3C/svg%3E") 1rem 50% / 1.15rem no-repeat;
-    box-shadow: 0 .22rem 0 var(--tinta);
-    color: var(--tinta);
-    font: 500 1.125rem/1.3 var(--fuente);
+    padding: .8rem 1rem .8rem 2.85rem;
+    border: 1px solid var(--azul);
+    border-radius: 10px;
+    background: var(--blanco) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231f27c8' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='m15.5 15.5 5 5'/%3E%3C/svg%3E") 1rem 50% / 1.15rem no-repeat;
+    color: var(--texto);
+    font: 400 1.0625rem/1.3 var(--fuente-ui);
     -webkit-appearance: none;
     appearance: none;
   }
-  .buscador input::placeholder { color: var(--tinta-suave); opacity: 1; }
-  .buscador input:focus { outline: 3px solid var(--verde-fcncs); outline-offset: 2px; }
+  .buscador input::placeholder { color: var(--texto-suave); opacity: 1; }
+  .buscador input:focus { outline: 3px solid var(--azul); outline-offset: 2px; }
 
   /* Los filtros por columna: una lista para elegir cada uno. */
   .filtros {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr));
-    gap: .8rem;
-    margin: 1.1rem 0 0;
+    gap: .9rem;
+    margin: 1rem 0 0;
   }
   .campo { min-width: 0; }
   .campo label {
     display: block;
-    margin-bottom: .25rem;
-    font-size: .75rem;
-    font-weight: 800;
-    letter-spacing: .08em;
+    margin-bottom: .3rem;
+    font: 600 .75rem/1.2 var(--fuente-ui);
+    letter-spacing: .06em;
     text-transform: uppercase;
-    color: var(--tinta-suave);
+    color: var(--texto-suave);
   }
   select {
     width: 100%;
     margin: 0;
-    padding: .5rem 2.1rem .5rem .7rem;
-    border: 2px solid var(--tinta);
-    border-radius: .45rem;
-    background: var(--blanco) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1.2 1.4 6 6.4l4.8-5' fill='none' stroke='%231a2466' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right .7rem center / .7rem no-repeat;
-    box-shadow: 0 .15rem 0 var(--tinta);
-    color: var(--tinta);
-    font: 600 1rem/1.25 var(--fuente);
+    padding: .55rem 2.2rem .55rem .8rem;
+    border: 1px solid var(--azul);
+    border-radius: 10px;
+    background: var(--blanco) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1.2 1.4 6 6.4l4.8-5' fill='none' stroke='%231f27c8' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right .8rem center / .7rem no-repeat;
+    color: var(--texto);
+    font: 400 .9375rem/1.3 var(--fuente-ui);
     text-overflow: ellipsis;
     cursor: pointer;
     -webkit-appearance: none;
     appearance: none;
   }
-  select.activo { background-color: var(--amarillo); }   /* el filtro que está puesto */
-  select:focus-visible { outline: 3px solid var(--verde-fcncs); outline-offset: 2px; }
+  /* El filtro que está puesto: en amarillo (el resaltador del sitio). */
+  select.activo { background-color: var(--amarillo); box-shadow: inset 0 0 0 1px var(--azul); font-weight: 500; }
+  select:focus-visible { outline: 3px solid var(--azul); outline-offset: 2px; }
 
   .opciones {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-end;
-    gap: .9rem 1.4rem;
-    margin: 1.1rem 0 0;
+    gap: .9rem 1.5rem;
+    margin: 1rem 0 0;
   }
   .orden { display: flex; align-items: flex-end; gap: .5rem; min-width: 0; }
-  .orden .campo select { width: auto; min-width: 12.5rem; }
-  .boton {
-    display: inline-flex;
-    align-items: center;
-    gap: .45rem;
-    margin: 0;
-    padding: .5rem .85rem;
-    border: 2px solid var(--tinta);
-    border-radius: .45rem;
+  .orden .campo select { width: auto; min-width: 13rem; }
+
+  /* Botones chicos, con borde (como "Ver todas las novedades" en el sitio). */
+  .opciones .boton {
+    gap: .5rem;
+    padding: .55rem 1rem;
+    border: 1px solid var(--azul);
+    border-radius: 10px;
     background: var(--blanco);
-    box-shadow: 0 .15rem 0 var(--tinta);
-    color: var(--tinta);
-    font: 650 1rem/1.25 var(--fuente);
+    color: var(--azul);
+    font: 500 .9375rem/1.3 var(--fuente-ui);
     white-space: nowrap;
-    cursor: pointer;
   }
-  @media (hover: hover) {
-    .boton:hover { background: #eef1ff; }
-  }
-  .boton:active { transform: translateY(.1rem); box-shadow: 0 .05rem 0 var(--tinta); }
-  .boton:focus-visible { outline: 3px solid var(--verde-fcncs); outline-offset: 2px; }
+  @media (hover: hover) { .opciones .boton:hover { background: var(--azul-fondo); } }
+  .opciones .boton:active { transform: translateY(1px); }
   .boton[hidden] { display: none; }
   .boton .cuenta {
     display: inline-block;
-    min-width: 1.35rem;
-    padding: .05rem .3rem;
-    border-radius: 1rem;
-    background: var(--tinta);
+    min-width: 1.4rem;
+    padding: .1rem .35rem;
+    border-radius: 99rem;
+    background: var(--azul);
     color: #fff;
-    font-size: .8125rem;
-    font-weight: 800;
+    font-size: .75rem;
+    font-weight: 600;
     line-height: 1.3;
     text-align: center;
   }
@@ -385,99 +497,95 @@
     align-items: center;
     gap: .55rem;
     min-height: 2.6rem;
-    font-weight: 650;
+    font: 400 .9375rem/1.3 var(--fuente-ui);
     cursor: pointer;
     user-select: none;
   }
-  .casilla input { width: 1.3rem; height: 1.3rem; margin: 0; accent-color: var(--tinta); cursor: pointer; }
+  .casilla input { width: 1.2rem; height: 1.2rem; margin: 0; accent-color: var(--azul); cursor: pointer; }
+  .casilla input:focus-visible { outline: 3px solid var(--azul); outline-offset: 2px; }
 
   /* El aviso de las aulas, con el naranja de los exámenes. */
   .aviso-aula {
-    margin: 1.5rem 0 0;
-    padding: .65rem .9rem .7rem;
-    border-left: .3rem solid var(--c-examenes);
-    border-radius: 0 .45rem .45rem 0;
-    background: #fff3e6;
-    font-size: .9375rem;
-    line-height: 1.45;
+    margin: 1.25rem 0 0;
+    padding: .8rem 1.1rem .85rem;
+    border: 1px solid #f7d5b2;
+    border-left: 6px solid var(--c-examenes);
+    border-radius: 12px;
+    background: #fff8f0;
+    font: 400 .9375rem/1.5 var(--fuente-ui);
   }
-  .aviso-aula strong { font-weight: 750; }
+  .aviso-aula strong { font-weight: 600; }
   .aviso-aula[hidden] { display: none; }
 
-  .cuantas { margin: 1.4rem 0 0; font-size: .9375rem; color: var(--tinta-suave); }
-  .aviso-aula + .cuantas { margin-top: 1rem; }
+  .cuantas { margin: 1.25rem 0 0; font: 400 .9375rem/1.4 var(--fuente-ui); color: var(--texto-suave); }
   .cuantas:empty { display: none; }
 
   /* ---------- La tabla ---------- */
-
   .mesas {
     width: 100%;
     margin: .6rem 0 0;
     border-collapse: separate;
     border-spacing: 0;
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums tabular-nums;
   }
   .mesas thead th {
     position: sticky;
     top: 0;
     z-index: 1;
     padding: 0;
-    border-top: 2px solid var(--tinta);
-    border-bottom: 2px solid var(--tinta);
-    background: var(--c-examenes);
+    background: var(--azul);
     text-align: left;
     vertical-align: bottom;
   }
-  .mesas thead th:first-child { border-left: 2px solid var(--tinta); border-top-left-radius: .5rem; }
-  .mesas thead th:last-child { border-right: 2px solid var(--tinta); border-top-right-radius: .5rem; }
+  .mesas thead th:first-child { border-top-left-radius: 12px; }
+  .mesas thead th:last-child { border-top-right-radius: 12px; }
   /* Cada título de columna es un botón que ordena por esa columna. */
   .col, .mesas th.inscripcion span {
     display: flex;
     align-items: center;
-    gap: .4rem;
+    gap: .45rem;
     width: 100%;
     margin: 0;
-    padding: .6rem .75rem;
+    padding: .75rem .85rem;
     border: 0;
     background: none;
-    color: var(--tinta);
-    font: 800 .8125rem/1.2 var(--fuente);
-    letter-spacing: .08em;
+    color: #fff;
+    font: 600 .8125rem/1.2 var(--fuente-ui);
+    letter-spacing: .06em;
     text-align: left;
     text-transform: uppercase;
   }
-  .col { cursor: pointer; }
-  .col:focus-visible { outline: 3px solid var(--tinta); outline-offset: -4px; }
-  @media (hover: hover) {
-    .col:hover { background: rgba(255, 255, 255, .35); }
-  }
-  .col .flecha { font-size: .75rem; opacity: .5; }
+  .col { cursor: pointer; border-radius: inherit; }
+  .col:focus-visible { outline: 3px solid var(--verde); outline-offset: -4px; }
+  @media (hover: hover) { .col:hover { background: rgba(255, 255, 255, .14); } }
+  .col .flecha { font-size: .75rem; opacity: .6; }
   th[aria-sort] .col .flecha { opacity: 1; }
 
   .mesas td {
-    padding: .6rem .75rem;
+    padding: .7rem .85rem;
     border-bottom: 1px solid var(--linea);
     vertical-align: top;
   }
   .mesas tbody tr.par td { background: var(--cebra); }
-  /* Al pasar el mouse por una mesa, la fila se oscurece un poco, para seguirla con la vista (como en SIU Guaraní). */
+  /* Al pasar el mouse por una mesa, la fila se marca, para seguirla con la vista (como en SIU Guaraní). */
   @media (hover: hover) {
     .mesas tbody td { transition: background-color .12s; }
-    .mesas tbody tr.mesa:hover td { background: #dde3f5; }
-    .mesas tbody tr.mesa.pasada:hover td { background: #eceef4; }
-    .mesas tbody tr.mesa.anulada:hover td { background: #ffcfdb; }
+    .mesas tbody tr.mesa:hover td { background: var(--sobre-mouse); }
+    .mesas tbody tr.mesa.pasada:hover td { background: #eeeff3; }
+    .mesas tbody tr.mesa.anulada:hover td { background: #ffd2dd; }
   }
-  .mesas td.materia { font-weight: 650; overflow-wrap: anywhere; }
+  .mesas td.materia { font-weight: 600; overflow-wrap: anywhere; }
+  .mesas td.fecha, .mesas td.hora, .mesas td.aula { font: 400 .9375rem/1.45 var(--fuente-ui); }
   .mesas td.fecha, .mesas td.hora { white-space: nowrap; }
   .mesas td.aula { overflow-wrap: anywhere; }
-  .mesas .sem { font-weight: 450; color: var(--tinta-suave); }
-  .mesas td.inscripcion { font-size: .9375rem; line-height: 1.4; white-space: nowrap; }
+  .mesas .sem { color: var(--texto-suave); }
+  .mesas td.inscripcion { font: 400 .875rem/1.5 var(--fuente-ui); white-space: nowrap; }
   .lim { display: block; }
-  .lim b { font-weight: 750; }
+  .lim b { font-weight: 600; }
   .lim .en-tarjeta { display: none; }          /* en la tabla lo dice el título de la columna */
   .lim .tipo { text-transform: capitalize; }   /* "Regular", "Libre" */
-  .lim.cerrada { color: var(--tinta-suave); }
-  .lim.cerrada b { font-weight: 600; }
+  .lim.cerrada { color: var(--texto-suave); }
+  .lim.cerrada b { font-weight: 500; }
 
   /* Resaltador amarillo: las mesas de hoy y la inscripción que cierra hoy. */
   .res {
@@ -494,15 +602,13 @@
   }
   .etiqueta {
     display: inline-block;
-    margin-left: .35em;
-    padding: 0 .4em;
-    border-radius: .25rem;
-    background: var(--tinta);
+    margin-left: .4em;
+    padding: .1em .5em;
+    border-radius: 6px;
+    background: var(--azul);
     color: #fff;
-    font-size: .6875rem;
-    font-weight: 800;
-    letter-spacing: .07em;
-    line-height: 1.6;
+    font: 600 .6875rem/1.5 var(--fuente-ui);
+    letter-spacing: .05em;
     text-transform: uppercase;
     vertical-align: .1em;
     white-space: nowrap;
@@ -514,40 +620,39 @@
   .mesa.pasada .sem { color: inherit; }
   .mesa.pasada td.materia { font-weight: 500; }
   /* Mesas anuladas: fondo rosa. */
-  .mesa.anulada td { background: var(--rosa-claro); color: var(--tinta-suave); }
-  .mesa.anulada .etiqueta { background: var(--c-feriados); color: var(--tinta); }
+  .mesa.anulada td { background: var(--rosa-claro); color: var(--texto-suave); }
+  .mesa.anulada .etiqueta { background: var(--c-feriados); color: #1d1f2b; }
 
-  .vacio td { padding: 2rem .75rem; text-align: center; color: var(--tinta-suave); }
-  .vacio .boton { margin-top: .8rem; }
+  .vacio td { padding: 2.25rem .85rem; text-align: center; color: var(--texto-suave); font-family: var(--fuente-ui); }
+  .vacio .boton, .falla .boton { margin-top: .9rem; padding: .75rem 1.4rem; font-size: .9375rem; }
 
   .falla { margin: 1.5rem 0 0; font-size: 1.0625rem; }
   .falla p { margin: 0; }
-  .falla .detalle { margin: .5rem 0 .9rem; font-size: .9375rem; color: var(--tinta-suave); }
+  .falla .detalle { margin: .5rem 0 0; max-width: 40em; font: 400 .9375rem/1.5 var(--fuente-ui); color: var(--texto-suave); }
   .falla code { overflow-wrap: anywhere; }
-  .cargando { margin: 1.5rem 0 0; color: var(--tinta-suave); }
+  .cargando { margin: 1.5rem 0 0; color: var(--texto-suave); font-family: var(--fuente-ui); }
   .cargando::after {
     content: "";
     display: block;
     height: .3rem;
     margin-top: .7rem;
     border-radius: .2rem;
-    background: linear-gradient(90deg, var(--linea) 25%, var(--c-examenes) 50%, var(--linea) 75%) 0 0 / 300% 100%;
+    background: linear-gradient(90deg, var(--linea) 25%, var(--verde) 50%, var(--linea) 75%) 0 0 / 300% 100%;
     animation: espera 1.4s linear infinite;
   }
   @keyframes espera { to { background-position: -150% 0; } }
 
   /* ---------- En el celular, cada mesa es una tarjeta ---------- */
-
   @media (max-width: 44rem) {
     .mesas thead { display: none; }   /* para ordenar queda "Ordenar por", arriba */
     .mesas, .mesas tbody { display: block; }
-    .mesas { margin-top: .4rem; border-top: 2px solid var(--tinta); }
+    .mesas { margin-top: .5rem; border-top: 2px solid var(--azul); }
     .mesas tbody tr {
       display: flex;
       flex-wrap: wrap;
       align-items: baseline;
       gap: .15rem .55rem;
-      padding: .75rem .35rem;
+      padding: .8rem .5rem;
       border-bottom: 1px solid var(--linea);
     }
     .mesas tbody td { display: block; padding: 0; border: 0; background: none; }
@@ -555,93 +660,102 @@
     .mesas tbody tr.par { background: var(--cebra); }
     .mesas tbody tr.anulada, .mesas tbody tr.anulada td { background: var(--rosa-claro); }
     .mesas td.materia { flex: 1 1 100%; font-size: 1.0625rem; }
-    .mesas td.fecha::after, .mesas td.hora.sigue::after { content: "·"; display: inline-block; margin-left: .55rem; color: var(--tinta-suave); }
+    .mesas td.fecha::after, .mesas td.hora.sigue::after { content: "·"; display: inline-block; margin-left: .55rem; color: var(--texto-suave); }
     .mesas td:empty { display: none; }
-    .mesas td.inscripcion { flex: 1 1 100%; margin-top: .15rem; white-space: normal; }
+    .mesas td.inscripcion { flex: 1 1 100%; margin-top: .2rem; white-space: normal; }
     .lim .en-tarjeta { display: inline; }      /* "Inscripción regular: …" */
     .lim .tipo { text-transform: none; }
     .vacio td { flex: 1 1 100%; }
   }
-  /* En las tarjetas, con mouse (una ventana angosta en la computadora), se oscurece la tarjeta entera. */
+  /* En las tarjetas, con mouse (una ventana angosta en la computadora), se marca la tarjeta entera. */
   @media (max-width: 44rem) and (hover: hover) {
     .mesas tbody tr { transition: background-color .12s; }
     .mesas tbody tr.mesa:hover td, .mesas tbody tr.mesa.pasada:hover td, .mesas tbody tr.mesa.anulada:hover td { background: none; }
-    .mesas tbody tr.mesa:hover { background: #dde3f5; }
-    .mesas tbody tr.mesa.pasada:hover { background: #eceef4; }
-    .mesas tbody tr.mesa.anulada:hover { background: #ffcfdb; }
+    .mesas tbody tr.mesa:hover { background: var(--sobre-mouse); }
+    .mesas tbody tr.mesa.pasada:hover { background: #eeeff3; }
+    .mesas tbody tr.mesa.anulada:hover { background: #ffd2dd; }
   }
-
-  /* ---------- Pie ---------- */
-
-  .pie {
-    background: var(--verde-pie);
-    border-top: .3rem solid #000;
-    color: #fff;
-    font-size: .8125rem;
-    text-shadow: 0 1px 1px rgba(0, 0, 0, .25);
-  }
-  .pie .hoja { padding-top: 1.1rem; padding-bottom: 1.75rem; }
-  .pie p { margin: 0; max-width: 44em; }
-  /* Última línea del pie: los enlaces y, a la derecha, la universidad: primero las letras y después el logo. */
-  .pie .firma {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 1rem;
-    margin-top: .4rem;
-  }
-  .uni {
-    display: flex;
-    flex: none;
-    align-items: center;
-    margin-left: auto;
-    color: #fff;
-    font-size: 1rem;
-    font-weight: 800;
-    letter-spacing: .03em;
-    line-height: 1;
-  }
-  .uni img { width: 1.75rem; height: auto; margin-left: .45rem; }
-  .pie a { color: #fff; font-weight: 700; text-underline-offset: .15em; white-space: nowrap; }
-  .pie a:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 
   @media (max-width: 30rem) {
+    .contenedor { padding-left: 1rem; padding-right: 1rem; }
+    .panel { padding: 1rem; }
     .ficha .rotulo, .ficha .cuerpo { padding-left: 1rem; padding-right: 1rem; }
+    .tablero { gap: 1rem; }
     .orden { flex: 1 1 100%; }
     .orden .campo { flex: 1; }
     .orden .campo select { min-width: 0; width: 100%; }
-    .pie .firma { gap: .75rem; }
-    .uni { font-size: .875rem; }
-    .uni img { width: 1.5rem; margin-left: .4rem; }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .cargando::after { animation: none; }
-    .boton:active { transform: none; }
+    .opciones .boton:active { transform: none; }
+    .servicios, .boton, .mesas tbody td, .mesas tbody tr { transition: none; }
   }
 </style>
 </head>
 <body>
 
-<div class="fondo" aria-hidden="true"></div>
-
-<header class="portada">
-  <div class="hoja">
-    <!-- El logo va en la misma carpeta que esta página. Si no está, queda el nombre en texto. -->
-    <div class="facu"><img src="logo-fcncs.png" alt="FCNCS, Facultad de Ciencias Naturales y Ciencias de la Salud" width="913" height="264" onerror="this.parentNode.textContent='Facultad de Ciencias Naturales y Ciencias de la Salud'"></div>
+<!-- ===================== Cabecera del sitio de la Facultad (copiada del sitio nuevo) =====================
+     Si esta página se incorpora dentro del sitio, este bloque y el pie del sitio sobran: el sitio pone los suyos.
+     Los enlaces van al sitio nuevo en su versión de desarrollo (futuro-fcn): cambiarlos cuando se publique. -->
+<header class="sitio-cab">
+  <div class="fila">
+    <a class="sitio-logo" href="https://www.fcn.unp.edu.ar/futuro-fcn/"><img src="sitio/logo-fcncs-blanco.png" width="587" height="166" alt="FCNCS, Facultad de Ciencias Naturales y Ciencias de la Salud"></a>
+    <nav class="sitio-menu" aria-label="Navegación del sitio">
+      <ul>
+        <li><a href="https://www.fcn.unp.edu.ar/futuro-fcn/">Inicio</a></li>
+        <li><a href="https://www.fcn.unp.edu.ar/futuro-fcn/?page_id=55">Novedades</a></li>
+        <li class="con-sub"><a href="https://www.fcn.unp.edu.ar/futuro-fcn/?page_id=56">Secretarías</a>
+          <ul class="sub">
+            <li><a class="sec sec-academica" href="https://www.fcn.unp.edu.ar/futuro-fcn/?page_id=56">Secretaría Académica</a></li>
+            <li><a class="sec sec-vinculacion" href="https://www.fcn.unp.edu.ar/futuro-fcn/?page_id=59">Secretaría de Vinculación Territorial</a></li>
+            <li><a class="sec sec-investigacion" href="https://www.fcn.unp.edu.ar/futuro-fcn/?page_id=60">Secretaría de Investigación y Vinculación Tecnológica</a></li>
+            <li><a class="sec sec-posgrado" href="https://www.fcn.unp.edu.ar/futuro-fcn/?page_id=61">Secretaría de Posgrado</a></li>
+          </ul>
+        </li>
+        <li><a href="https://www.fcn.unp.edu.ar/futuro-fcn/?page_id=57">Autoridades</a></li>
+        <li><a href="https://www.fcn.unp.edu.ar/futuro-fcn/?page_id=58">Digesto</a></li>
+      </ul>
+    </nav>
+    <details class="menu-movil">
+      <summary aria-label="Abrir el menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h16v1.5H4zM4 15h16v1.5H4z" fill="currentColor"/></svg></summary>
+      <nav class="panel" aria-label="Navegación del sitio">
+        <ul>
+          <li><a href="https://www.fcn.unp.edu.ar/futuro-fcn/">Inicio</a></li>
+          <li><a href="https://www.fcn.unp.edu.ar/futuro-fcn/?page_id=55">Novedades</a></li>
+          <li><a href="https://www.fcn.unp.edu.ar/futuro-fcn/?page_id=56">Secretarías</a>
+            <ul>
+              <li><a class="sec sec-academica" href="https://www.fcn.unp.edu.ar/futuro-fcn/?page_id=56">Secretaría Académica</a></li>
+              <li><a class="sec sec-vinculacion" href="https://www.fcn.unp.edu.ar/futuro-fcn/?page_id=59">Secretaría de Vinculación Territorial</a></li>
+              <li><a class="sec sec-investigacion" href="https://www.fcn.unp.edu.ar/futuro-fcn/?page_id=60">Secretaría de Investigación y Vinculación Tecnológica</a></li>
+              <li><a class="sec sec-posgrado" href="https://www.fcn.unp.edu.ar/futuro-fcn/?page_id=61">Secretaría de Posgrado</a></li>
+            </ul>
+          </li>
+          <li><a href="https://www.fcn.unp.edu.ar/futuro-fcn/?page_id=57">Autoridades</a></li>
+          <li><a href="https://www.fcn.unp.edu.ar/futuro-fcn/?page_id=58">Digesto</a></li>
+        </ul>
+      </nav>
+    </details>
+    <a class="servicios" href="https://www.fcn.unp.edu.ar/futuro-fcn/?page_id=87">SERVICIOS</a>
   </div>
 </header>
+<!-- ===================== Fin de la cabecera del sitio ===================== -->
 
 <main>
-  <div class="tapa">
-    <div class="hoja">
-      <h1>Mesas de Examen</h1>
-      <p class="frase" id="llamado"></p>
-      <p class="frase">Hoy es <strong id="hoy">…</strong>.</p>
+  <section class="portada">
+    <div class="contenedor">
+      <h1>Mesas de examen</h1>
+      <p class="bajada" id="llamado"></p>
+      <p class="bajada">Hoy es <strong id="hoy">…</strong>.</p>
+    </div>
+  </section>
 
+  <!-- Cómo inscribirse y qué días cuentan: dos tarjetas sobre la franja verde (como "Novedades" en el sitio). -->
+  <div class="franja">
+    <div class="contenedor">
       <ul class="tablero">
         <li class="ficha cat-inscripciones">
-          <h2 class="rotulo">Cómo inscribirse</h2>
+          <h2 class="rotulo"><span>Cómo inscribirse</span></h2>
           <div class="cuerpo">
             <p class="grande" id="desde"></p>
             <dl class="reglas">
@@ -652,45 +766,48 @@
           </div>
         </li>
         <li class="ficha cat-feriados">
-          <h2 class="rotulo">Días hábiles</h2>
+          <h2 class="rotulo"><span>Días hábiles</span></h2>
           <div class="cuerpo">
             <p>No cuentan los feriados, los fines de semana, el día del examen ni el día de la inscripción.</p>
             <p class="grande" id="noHabiles"></p>
           </div>
         </li>
       </ul>
-      <noscript><p class="frase">Esta página necesita JavaScript para mostrar las mesas.</p></noscript>
+      <noscript><p class="sin-js">Esta página necesita JavaScript para mostrar las mesas.</p></noscript>
     </div>
   </div>
 
   <section class="mesas-seccion" aria-labelledby="titulo-mesas">
-    <div class="hoja">
+    <div class="contenedor">
       <h2 class="titulo" id="titulo-mesas">Mesas</h2>
       <p class="resumen" id="resumen"></p>
 
-      <div class="buscador">
-        <label for="buscar" class="sr">Buscar</label>
-        <input type="search" id="buscar" placeholder="Buscá por materia o fecha" autocomplete="off" spellcheck="false" enterkeyhint="search">
-      </div>
-
-      <div class="filtros" id="filtros" role="group" aria-label="Filtrar por columna"></div>
-
-      <div class="opciones">
-        <div class="orden">
-          <div class="campo">
-            <label for="ordenarPor">Ordenar por</label>
-            <select id="ordenarPor">
-              <option value="">Orden de la planilla</option>
-              <option value="materia">Asignatura</option>
-              <option value="fecha">Fecha</option>
-              <option value="hora">Hora</option>
-              <option value="aula">Aula</option>
-            </select>
-          </div>
-          <button type="button" class="boton" id="direccion" aria-label="Dar vuelta el orden" hidden>A → Z</button>
+      <!-- Buscador, filtros y orden, juntos en un recuadro. -->
+      <div class="panel">
+        <div class="buscador">
+          <label for="buscar" class="sr">Buscar</label>
+          <input type="search" id="buscar" placeholder="Buscá por materia o fecha" autocomplete="off" spellcheck="false" enterkeyhint="search">
         </div>
-        <label class="casilla"><input type="checkbox" id="ocultarPasadas">Ocultar mesas finalizadas</label>
-        <button type="button" class="boton" id="limpiar" hidden><span class="cuenta" id="cuentaFiltros">0</span>Limpiar filtros</button>
+
+        <div class="filtros" id="filtros" role="group" aria-label="Filtrar por columna"></div>
+
+        <div class="opciones">
+          <div class="orden">
+            <div class="campo">
+              <label for="ordenarPor">Ordenar por</label>
+              <select id="ordenarPor">
+                <option value="">Orden de la planilla</option>
+                <option value="materia">Asignatura</option>
+                <option value="fecha">Fecha</option>
+                <option value="hora">Hora</option>
+                <option value="aula">Aula</option>
+              </select>
+            </div>
+            <button type="button" class="boton" id="direccion" aria-label="Dar vuelta el orden" hidden>A → Z</button>
+          </div>
+          <label class="casilla"><input type="checkbox" id="ocultarPasadas">Ocultar mesas finalizadas</label>
+          <button type="button" class="boton" id="limpiar" hidden><span class="cuenta" id="cuentaFiltros">0</span>Limpiar filtros</button>
+        </div>
       </div>
 
       <!-- Se ve mientras haya alguna mesa por venir sin aula: casi todas se confirman el mismo día del examen. -->
@@ -705,22 +822,44 @@
   </section>
 </main>
 
-<footer class="pie">
-  <div class="hoja">
+<section class="nota-pagina" aria-label="Sobre esta página">
+  <div class="contenedor">
     <p>Las mesas se toman de la planilla de la Facultad y la página se actualiza sola cada 2 minutos. Última actualización: <span id="actualizada">--</span>.</p>
-    <div class="firma">
-      <p>Para inscribirse ingresar a <a href="https://guarani.unp.edu.ar/unpata/" target="_blank" rel="noopener">SIU GUARANI</a>. Ver también el <a href="https://fcnycs.github.io/calendarioacademico/">calendario académico</a>.</p>
-      <div class="uni">
-        <span>UNPSJB</span>
-        <img src="logo_s.png" alt="Universidad Nacional de la Patagonia San Juan Bosco" width="36" height="45" onerror="this.remove()">
-      </div>
+    <p>Para inscribirse ingresar a <a href="https://guarani.unp.edu.ar/unpata/" target="_blank" rel="noopener">SIU Guaraní</a>. Ver también el <a href="https://fcnycs.github.io/calendarioacademico/">calendario académico</a>.</p>
+  </div>
+</section>
+
+<!-- ===================== Pie del sitio de la Facultad (copiado del sitio nuevo) ===================== -->
+<footer class="sitio-pie">
+  <div class="contenedor columnas">
+    <div class="col-logo">
+      <a href="https://www.fcn.unp.edu.ar/futuro-fcn/"><img src="sitio/logo-fcncs-blanco.png" width="587" height="166" alt="FCNCS, Facultad de Ciencias Naturales y Ciencias de la Salud" loading="lazy"></a>
+    </div>
+    <div class="col-contacto">
+      <p class="pie-titulo">Contacto</p>
+      <p class="con-icono"><svg viewBox="0 0 14 18" fill="none" aria-hidden="true"><path d="M7 17C7 17 13 11.9 13 6.7A6 6 0 1 0 1 6.7C1 11.9 7 17 7 17Z" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7" cy="6.7" r="2" stroke="#fff" stroke-width="1.5"/></svg><span>D2º Piso, Ciudad Universitaria<br>Km 4, C.P. 9005, Comodoro<br>Rivadavia, Chubut, Argentina</span></p>
+      <p class="con-icono"><svg viewBox="0 0 20 14" fill="none" aria-hidden="true"><rect x=".8" y=".8" width="18.4" height="12.4" rx="1.8" stroke="#fff" stroke-width="1.6"/><path d="M2 2.3 10 8.5 18 2.3" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><a href="mailto:correoinstitucional@fcn.unp.edu.ar">correoinstitucional@fcn.unp.edu.ar</a></p>
+    </div>
+    <div class="col-accesos">
+      <p class="pie-titulo">Accesos</p>
+      <p class="accesos"><a href="https://www.fcn.unp.edu.ar/futuro-fcn/">Inicio</a><br><a href="https://www.fcn.unp.edu.ar/futuro-fcn/?page_id=55">Novedades</a><br><a href="https://www.fcn.unp.edu.ar/futuro-fcn/?page_id=56">Secretarías</a><br><a href="https://www.fcn.unp.edu.ar/futuro-fcn/?page_id=57">Autoridades</a><br><a href="https://www.fcn.unp.edu.ar/futuro-fcn/?page_id=58">Digesto</a><br><a href="https://www.fcn.unp.edu.ar/futuro-fcn/?page_id=87">Servicios</a></p>
+    </div>
+    <div class="col-redes">
+      <p class="pie-titulo">Seguinos</p>
+      <p class="con-icono"><svg viewBox="0 0 12 18" fill="#fff" aria-hidden="true"><path d="M7.5 18V10.2H10l.4-3H7.5V5.3c0-.9.3-1.5 1.6-1.5H11V1.1C10.7 1 9.8.9 8.7.9 6.4.9 4.8 2.3 4.8 5v2.2H2.2v3h2.6V18h2.7Z"/></svg><a href="https://www.facebook.com/profile.php?id=100057034137121" target="_blank" rel="noopener">Facultad de Ciencias Naturales<br>y Ciencias de la Salud – unpsjb</a></p>
+      <p class="con-icono"><svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><rect x=".8" y=".8" width="16.4" height="16.4" rx="4.4" stroke="#fff" stroke-width="1.6"/><circle cx="9" cy="9" r="3.7" stroke="#fff" stroke-width="1.6"/><circle cx="13.6" cy="4.5" r="1" fill="#fff"/></svg><a href="https://www.instagram.com/fcnycs_unpsjb/" target="_blank" rel="noopener">@fcnycs_unpsjb</a></p>
+      <p class="con-icono"><svg viewBox="0 0 20 14" fill="none" aria-hidden="true"><rect x=".8" y=".8" width="18.4" height="12.4" rx="3.2" stroke="#fff" stroke-width="1.6"/><path d="M8 4.7 13 7 8 9.3V4.7Z" fill="#fff" stroke="#fff" stroke-width=".4" stroke-linejoin="round"/></svg><a href="https://www.youtube.com/@fcnycs" target="_blank" rel="noopener">@fcnycs</a></p>
     </div>
   </div>
 </footer>
+<!-- ===================== Fin del pie del sitio ===================== -->
 
 <script>
 (() => {
   "use strict";
+
+  // Autoría (también al principio del archivo y en <meta name="author">).
+  console.info("Mesas de examen · FCNyCS – UNPSJB\nAutor: Cristian Ariel Galego.⁠​‌​​​​‌‌​‌​​​​​‌​‌​​​‌‌‌​​‌​‌‌​‌​​‌‌​​‌​​​‌‌​​​​​​‌‌​​‌​​​‌‌​‌‌​⁠ Desarrollado con asistencia de Claude (IA de Anthropic).");
 
   // =====================================================
   // 🔧 CONFIGURACIÓN
