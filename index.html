@@ -722,6 +722,12 @@
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const sinTildes = (s) => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+
+  // Mesas que no se toman: con cualquiera de estas palabras en FECHA, HORA o AULA, la mesa se muestra
+  // siempre como "Anulada", diga lo que diga la planilla: ANULADA o ANULADO, SUSPENDIDA o SUSPENDIDO,
+  // SUSPENSIÓN, PARO, CANCELADA o CANCELADO y SIN EFECTO (en mayúsculas o minúsculas, con tilde o sin tilde).
+  const PALABRAS_ANULADA = /anulad|suspendid|suspension|\bparos?\b|cancelad|sin efecto/;
+  const esAnulada = (txt) => PALABRAS_ANULADA.test(sinTildes(txt));
   const mayus = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
   let mesas = [];            // { materia, fecha (Date o null), fechaTxt, hora, minutos, aula, limR, limL, anulada, orden, texto }
@@ -843,17 +849,22 @@
       const materia = f[0] || "";
       const fechaTxt = f[1] || "";
       if (!materia && !fechaTxt) return;
-      const hora = f[2] || "";
-      const aula = f[3] || "";
+      const horaTxt = f[2] || "";
+      const aulaTxt = f[3] || "";
       const fecha = leerFecha(fechaTxt);
+      const anulada = esAnulada(fechaTxt + " " + horaTxt + " " + aulaTxt);
+      // La palabra que anula la mesa no se muestra como hora ni como aula (ni aparece en sus filtros).
+      const hora = esAnulada(horaTxt) ? "" : horaTxt;
+      const aula = esAnulada(aulaTxt) ? "" : aulaTxt;
       lista.push({
         materia, fecha, fechaTxt, hora, aula,
-        minutos: leerHora(hora),
+        minutos: leerHora(horaTxt),
         limR: f[6] || "",
         limL: f[7] || "",
-        anulada: /anulad/i.test(fechaTxt + " " + hora + " " + aula),
+        anulada,
         orden: i,
-        texto: sinTildes([materia, fechaTxt, fecha ? DIAS[fecha.getDay()] + " " + ddmm(fecha) : "", hora, aula].join(" "))
+        // Para la búsqueda: lo que dice la planilla y, si está anulada, también "anulada".
+        texto: sinTildes([materia, fechaTxt, fecha ? DIAS[fecha.getDay()] + " " + ddmm(fecha) : "", horaTxt, aulaTxt, anulada ? "anulada" : ""].join(" "))
       });
     });
     return { llamado, mesas: lista };
@@ -918,11 +929,14 @@
           const v = dias.get(k) || { fecha: m.fecha, n: 0 };
           v.n++;
           dias.set(k, v);
-        } else if (m.fechaTxt) otras.add(m.fechaTxt);
+        } else if (m.fechaTxt && !m.anulada) otras.add(m.fechaTxt);
       }
       const lista = [...dias.entries()].sort((a, b) => a[1].fecha - b[1].fecha)
         .map(([k, v]) => ({ valor: k, texto: mayus(DIAS[v.fecha.getDay()]) + " " + ddmm(v.fecha) + " · " + (v.n === 1 ? "1 mesa" : v.n + " mesas") }));
-      return [{ valor: "__hoy__", texto: "Hoy" }].concat(lista, [...otras].sort().map((t) => ({ valor: t, texto: t })));
+      // Todas las anuladas juntas y con una sola palabra (en la planilla pueden decir ANULADA, SUSPENDIDA, PARO…).
+      const anuladas = mesas.filter((m) => m.anulada).length;
+      const extra = anuladas ? [{ valor: "__anuladas__", texto: "Anuladas · " + (anuladas === 1 ? "1 mesa" : anuladas + " mesas") }] : [];
+      return [{ valor: "__hoy__", texto: "Hoy" }].concat(lista, [...otras].sort().map((t) => ({ valor: t, texto: t })), extra);
     }
     const valores = [...new Set(mesas.map((m) => m[col]).filter(Boolean))];
     if (col === "hora") valores.sort((a, b) => ((leerHora(a) ?? 9999) - (leerHora(b) ?? 9999)) || a.localeCompare(b));
@@ -966,6 +980,7 @@
     const f = estado.filtros;
     if (f.materia && m.materia !== f.materia) return false;
     if (f.fecha === "__hoy__") { if (!m.fecha || diasEntre(hoy, m.fecha) !== 0) return false; }
+    else if (f.fecha === "__anuladas__") { if (!m.anulada) return false; }
     else if (f.fecha && (m.fecha ? clave(m.fecha) : m.fechaTxt) !== f.fecha) return false;
     if (f.hora && m.hora !== f.hora) return false;
     if (f.aula && m.aula !== f.aula) return false;
@@ -1048,14 +1063,14 @@
 
   function filaMesa(m, e, hoy, cebra) {
     let fecha;
-    if (m.anulada && (!m.fecha || /anulad/i.test(m.fechaTxt))) fecha = '<span class="etiqueta">Anulada</span>';
+    if (m.anulada && (!m.fecha || esAnulada(m.fechaTxt))) fecha = '<span class="etiqueta">Anulada</span>';
     else if (m.fecha) {
       fecha = '<span class="sem">' + DIAS_CORTOS[m.fecha.getDay()] + "</span> " + ddmm(m.fecha) +
         (e === "hoy" ? '<span class="etiqueta">Hoy</span>' : "") +
         (m.anulada ? '<span class="etiqueta">Anulada</span>' : "");
     } else fecha = esc(m.fechaTxt);
-    const hora = /anulad/i.test(m.hora) ? "" : m.hora;
-    const aula = /anulad/i.test(m.aula) ? "" : m.aula;
+    const hora = m.hora;   // la palabra que anula la mesa ya se sacó al leer la planilla
+    const aula = m.aula;
 
     // Hasta cuándo inscribirse, en las que vienen. Siempre dice "inscripción", para que no se confunda con la mesa:
     // en la tabla lo dice el título de la columna y en las tarjetas del celular, cada línea
@@ -1127,7 +1142,7 @@
       if (!datos.mesas.length && leidaUnaVez) return;   // una lectura vacía no borra lo que ya se ve
       ultimoTexto = texto;
       mesas = datos.mesas;
-      hayAulas = mesas.some((m) => m.aula && !/anulad/i.test(m.aula));
+      hayAulas = mesas.some((m) => m.aula);
       leidaUnaVez = true;
       renderLlamado(datos.llamado);
       renderResumen();
