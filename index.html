@@ -713,6 +713,8 @@
   // Si la planilla no tiene mesas, la página lo avisa en lugar de mostrar la tabla vacía. En la página que se usa solo
   // cuando hay dos llamados al mismo tiempo (mesas-examen2), el aviso además lleva a la página principal: así, al
   // terminar ese llamado, alcanza con vaciar su planilla. En la página principal va vacío ("").
+  // En esa página, además, la celda F1 de la hoja ORIGINAL es un interruptor: con "NO", muestra el aviso aunque la
+  // planilla tenga mesas; con "SI" o vacía, funciona normal. En la página principal, F1 no se tiene en cuenta.
   const SIN_MESAS_IR_A = "https://fcnycs.github.io/mesas-examen/";
   const CADA_CUANTO = 2 * 60 * 1000;   // cada cuánto se vuelve a leer la planilla (2 minutos)
   // Hasta qué hora del último día se puede inscribir: por SIU Guaraní, todo el día; por nota (libre), hasta que
@@ -867,6 +869,7 @@
     let titulos = filas.findIndex((f) => /^(asignaturas?|materias?)$/.test(sinTildes(f[0] || "").trim()));
     if (titulos === -1) titulos = 4;
     const llamado = leerDatosDelLlamado(filas.slice(0, titulos));
+    const publicar = sinTildes((filas[0] || [])[5] || "").trim() !== "no";   // F1: "NO" apaga la página (ver SIN_MESAS_IR_A)
     const lista = [];
     filas.slice(titulos + 1).forEach((f, i) => {
       const materia = f[0] || "";
@@ -890,7 +893,7 @@
         texto: sinTildes([materia, fechaTxt, fecha ? DIAS[fecha.getDay()] + " " + ddmm(fecha) : "", horaTxt, aulaTxt, anulada ? "anulada" : ""].join(" "))
       });
     });
-    return { llamado, mesas: lista };
+    return { llamado, mesas: lista, publicar };
   }
 
   // ---------- Arriba: el llamado, desde cuándo inscribirse y los días no hábiles ----------
@@ -1047,7 +1050,7 @@
     $("cuantas").textContent = "";
     $("contenido").innerHTML = SIN_MESAS_IR_A
       ? '<div class="sin-mesas-aviso"><p><strong>Las mesas de examen están en la página principal.</strong></p>' +
-        "<p>Esta página se usa solo cuando hay dos llamados al mismo tiempo, y ahora no tiene mesas cargadas.</p>" +
+        "<p>Esta página se usa solo cuando hay dos llamados al mismo tiempo.</p>" +
         '<a class="boton" href="' + esc(SIN_MESAS_IR_A) + '">Ir a las mesas de examen</a></div>'
       : '<div class="sin-mesas-aviso"><p><strong>Todavía no hay mesas cargadas.</strong></p>' +
         "<p>Las mesas del próximo llamado van a aparecer acá apenas estén en la planilla.</p></div>";
@@ -1178,9 +1181,11 @@
       });
       if (texto === ultimoTexto) return;   // no cambió nada
       const datos = procesar(texto);
-      if (!datos.mesas.length && leidaUnaVez) return;   // una lectura vacía no borra lo que ya se ve
+      // "NO" en F1, en la página que lleva a la principal: el aviso, aunque la planilla tenga mesas.
+      const apagada = !!SIN_MESAS_IR_A && !datos.publicar;
+      if (!apagada && !datos.mesas.length && leidaUnaVez) return;   // una lectura vacía no borra lo que ya se ve
       ultimoTexto = texto;
-      mesas = datos.mesas;
+      mesas = apagada ? [] : datos.mesas;
       hayAulas = mesas.some((m) => m.aula);
       leidaUnaVez = true;
       renderLlamado(datos.llamado);
