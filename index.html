@@ -523,6 +523,19 @@
   .sin-mesas-aviso p + p { margin-top: .3rem; }
   .sin-mesas-aviso strong { font-family: var(--fuente); font-size: 1.125rem; font-weight: 700; }
   .sin-mesas-aviso .boton { margin-top: 1rem; text-decoration: none; }
+  /* Vista previa (con "?ver" y "NO" en F1): un cartel amarillo arriba de todo. */
+  .aviso-vista-previa { display: none; }
+  .vista-previa .aviso-vista-previa {
+    display: block;
+    position: relative;
+    z-index: 25;
+    padding: .6rem 1rem;
+    background: var(--amarillo);
+    color: var(--texto);
+    font: 400 .9375rem/1.4 var(--fuente-ui);
+    text-align: center;
+  }
+  .aviso-vista-previa strong { font-weight: 600; }
   .cargando { margin: 1.5rem 0 0; color: var(--texto-suave); font-family: var(--fuente-ui); }
   .cargando::after {
     content: "";
@@ -716,6 +729,9 @@
   // En esa página, además, la celda F1 de la hoja ORIGINAL es un interruptor: con "NO", muestra el aviso aunque la
   // planilla tenga mesas; con "SI" o vacía, funciona normal. En la página principal, F1 no se tiene en cuenta.
   const SIN_MESAS_IR_A = "https://fcnycs.github.io/mesas-examen/";
+  // Vista previa: con "?ver" al final del enlace (…/mesas-examen2/?ver), la página muestra las mesas aunque F1 diga "NO",
+  // con un cartel arriba que avisa que los alumnos no las ven. Sirve para revisar un llamado antes de publicarlo.
+  const VISTA_PREVIA = new URLSearchParams(location.search).has("ver");
   const CADA_CUANTO = 2 * 60 * 1000;   // cada cuánto se vuelve a leer la planilla (2 minutos)
   // Hasta qué hora del último día se puede inscribir: por SIU Guaraní, todo el día; por nota (libre), hasta que
   // cierra la atención en la Facultad (de 8 a 17 h). siempre: si la hora se muestra en todas las fechas.
@@ -1182,7 +1198,9 @@
       if (texto === ultimoTexto) return;   // no cambió nada
       const datos = procesar(texto);
       // "NO" en F1, en la página que lleva a la principal: el aviso, aunque la planilla tenga mesas.
-      const apagada = !!SIN_MESAS_IR_A && !datos.publicar;
+      const apagadaEnPlanilla = !!SIN_MESAS_IR_A && !datos.publicar;
+      const apagada = apagadaEnPlanilla && !VISTA_PREVIA;
+      document.body.classList.toggle("vista-previa", apagadaEnPlanilla && VISTA_PREVIA);
       if (!apagada && !datos.mesas.length && leidaUnaVez) return;   // una lectura vacía no borra lo que ya se ve
       ultimoTexto = texto;
       mesas = apagada ? [] : datos.mesas;
@@ -1209,6 +1227,12 @@
   }
 
   // ---------- Arranque ----------
+
+  // El cartel de la vista previa: se ve solo con "?ver" y "NO" en F1.
+  if (VISTA_PREVIA) {
+    document.body.insertAdjacentHTML("afterbegin", '<div class="aviso-vista-previa" role="status"><strong>Vista previa.</strong> ' +
+      'Los alumnos no ven estas mesas, porque en la planilla F1 dice "NO". Para publicarlas, poné "SI" en F1 o dejala vacía.</div>');
+  }
 
   $("buscar").addEventListener("input", (e) => { estado.buscar = e.target.value; renderTabla(); });
   $("ocultarPasadas").addEventListener("change", (e) => { estado.ocultarPasadas = e.target.checked; renderTabla(); });
