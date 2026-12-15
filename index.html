@@ -524,6 +524,24 @@
   .falla p { margin: 0; }
   .falla .detalle { margin: .5rem 0 .9rem; font-size: .9375rem; color: var(--tinta-suave); }
   .falla code { overflow-wrap: anywhere; }
+
+  /* Planilla sin mesas: el aviso va en lugar de la tabla; el buscador, los filtros y el orden no hacen falta.
+     En mesas-examen2 tampoco van el llamado ni las tarjetas, que pueden haber quedado del llamado anterior: así el aviso
+     queda arriba, a la vista apenas se abre la página. */
+  .sin-mesas .buscador, .sin-mesas .filtros, .sin-mesas .opciones, .sin-mesas .resumen, .sin-mesas .cuantas { display: none; }
+  .ir-a-principal #llamado, .ir-a-principal .tablero { display: none; }
+  .sin-mesas-aviso {
+    margin: 1.25rem 0 0;
+    padding: .9rem 1rem 1rem;
+    border-left: .3rem solid var(--c-inscripciones);
+    border-radius: 0 .45rem .45rem 0;
+    background: #eef6ff;
+    font-size: 1.0625rem;
+    line-height: 1.5;
+  }
+  .sin-mesas-aviso p { margin: 0; }
+  .sin-mesas-aviso p + p { margin-top: .3rem; }
+  .sin-mesas-aviso .boton { margin-top: .9rem; text-decoration: none; }
   .cargando { margin: 1.5rem 0 0; color: var(--tinta-suave); }
   .cargando::after {
     content: "";
@@ -731,6 +749,10 @@
   // Arriba de los títulos de las columnas van los datos del llamado, de a pares (en una fila qué es, en la de abajo el dato):
   // "INSCRIPCIONES A PARTIR DEL", "CORRESPONDE AL LLAMADO DE", "DIAS NO HABILES".
   const SHEET_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTk7GgBeJJ8rXoVVV5brG60MiEH9ptYKnCcKnoILhRrg6riZ4Jrff4gTO9K3CDT5g8cpNQ435zU_ryc/pub?gid=0&single=true&output=csv&range=A:H";
+  // Si la planilla no tiene mesas, la página lo avisa en lugar de mostrar la tabla vacía. En la página que se usa solo
+  // cuando hay dos llamados al mismo tiempo (mesas-examen2), el aviso además lleva a la página principal: así, al
+  // terminar ese llamado, alcanza con vaciar su planilla. En la página principal va vacío ("").
+  const SIN_MESAS_IR_A = "https://fcnycs.github.io/mesas-examen/";
   const CADA_CUANTO = 2 * 60 * 1000;   // cada cuánto se vuelve a leer la planilla (2 minutos)
   // Hasta qué hora del último día se puede inscribir: por SIU Guaraní, todo el día; por nota (libre), hasta que
   // cierra la atención en la Facultad (de 8 a 17 h). siempre: si la hora se muestra en todas las fechas.
@@ -944,6 +966,7 @@
   // "217 mesas, del jueves 15 al jueves 29 de octubre."
   function renderResumen() {
     const fechas = mesas.filter((m) => m.fecha && !m.anulada).map((m) => m.fecha).sort((a, b) => a - b);
+    if (!mesas.length) { $("resumen").textContent = ""; return; }
     let t = mesas.length === 1 ? "1 mesa" : mesas.length + " mesas";
     if (fechas.length) {
       const a = fechas[0];
@@ -1057,7 +1080,22 @@
 
   // ---------- La tabla ----------
 
+  // La planilla no tiene mesas: un aviso en lugar de la tabla vacía (y, en mesas-examen2, el botón a la página principal).
+  function renderSinMesas() {
+    $("avisoAula").hidden = true;
+    $("cuantas").textContent = "";
+    $("contenido").innerHTML = SIN_MESAS_IR_A
+      ? '<div class="sin-mesas-aviso"><p><strong>Las mesas de examen están en la página principal.</strong></p>' +
+        "<p>Esta página se usa solo cuando hay dos llamados al mismo tiempo, y ahora no tiene mesas cargadas.</p>" +
+        '<a class="boton" href="' + esc(SIN_MESAS_IR_A) + '">Ir a las mesas de examen</a></div>'
+      : '<div class="sin-mesas-aviso"><p><strong>Todavía no hay mesas cargadas.</strong></p>' +
+        "<p>Las mesas del próximo llamado van a aparecer acá apenas estén en la planilla.</p></div>";
+  }
+
   function renderTabla(foco) {
+    document.body.classList.toggle("sin-mesas", !mesas.length);
+    document.body.classList.toggle("ir-a-principal", !mesas.length && !!SIN_MESAS_IR_A);
+    if (!mesas.length) { renderSinMesas(); return; }
     const hoy = hoyDia();
     const visibles = ordenar(mesas.filter((m) => pasa(m, hoy)));
     const n = cuantosFiltros();
